@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LumiLearn - Connexion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #FF91AF;
+      --color-secondary: #FFD36E;
+      --color-accent: #6ED3CF;
+      --color-text: #333;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#FFE5F1 0%,#E0F7FF 100%);
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay { position:fixed;top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,0,0.6);display:none;justify-content:center;
+      align-items:center;z-index:1000; }
+    .modal-overlay.active { display:flex; }
+
+    .auth-container {
+      background:white;border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,0.3);
+      width:90%;max-width:420px;padding:35px 30px;position:relative;
+      animation:slideUp 0.4s ease;
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+    .close-btn {
+      position:absolute;top:20px;right:20px;background:none;border:none;
+      font-size:28px;cursor:pointer;color:#999;
+    }
+
+    /* ── Header ── */
+    .auth-header { text-align:center;margin-bottom:25px; }
+    .auth-icon { font-size:50px;margin-bottom:10px;display:block; }
+    .auth-header h2 { font-size:1.8em;color:var(--color-primary);font-weight:800; }
+    .auth-header p  { color:#666;font-size:0.9em;margin-top:5px; }
+
+    /* ── Formulaire ── */
+    .auth-form { display:flex;flex-direction:column;gap:18px; }
+    .form-group { display:flex;flex-direction:column;gap:6px; }
+    .form-group label { font-weight:600;color:var(--color-text);font-size:0.9em; }
+    .form-group input,
+    .form-group select {
+      padding:13px 18px;border:2px solid #e0e0e0;border-radius:12px;
+      font-size:1em;font-family:'Poppins',sans-serif;outline:none;
+      transition:border-color 0.3s;background:white;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color:var(--color-primary); }
+
+    .password-container { position:relative; }
+    .toggle-password {
+      position:absolute;right:12px;top:50%;transform:translateY(-50%);
+      background:none;border:none;cursor:pointer;font-size:18px;color:#999;
+    }
+
+    .error-message { color:#ff4444;font-size:0.82em;display:none; }
+    .error-message.show { display:block; }
+
+    /* ── Bouton principal ── */
+    .btn-primary {
+      background:linear-gradient(135deg,var(--color-primary),var(--color-accent));
+      color:white;border:none;padding:15px;border-radius:12px;font-size:1em;
+      font-weight:700;cursor:pointer;transition:all 0.3s;font-family:'Poppins',sans-serif;
+    }
+    .btn-primary:hover { transform:translateY(-2px); }
+
+    /* ── Switcher ── */
+    .switch-form { text-align:center;margin-top:18px;color:#666;font-size:0.9em; }
+    .switch-form a { color:var(--color-primary);font-weight:700;cursor:pointer;text-decoration:none; }
+
+    /* ── Succès ── */
+    .success-message { display:none;text-align:center;padding:20px; }
+    .success-message.show { display:block; }
+    .success-icon { font-size:60px;display:block;margin-bottom:15px; }
+    .success-message h3 { font-size:1.5em;color:var(--color-primary);margin-bottom:10px; }
+    .success-message p { color:#666;font-size:1em; }
+
+    /* ── Formulaire caché par défaut ── */
+    .auth-form-container { display:none; }
+    .auth-form-container.active { display:block; }
+
+    /* ── Indicateur de chargement ── */
+    .loading-overlay {
+      display:none;position:absolute;top:0;left:0;right:0;bottom:0;
+      background:rgba(255,255,255,0.8);border-radius:30px;
+      align-items:center;justify-content:center;font-size:1.5em;z-index:10;
+    }
+    .loading-overlay.show { display:flex; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ MODAL ══════════════════════════════════════════════ -->
+  <div class="modal-overlay active" id="authModal">
+    <div class="auth-container">
+      <div class="loading-overlay" id="loadingOverlay">⏳</div>
+      <button class="close-btn" onclick="closeModal()">×</button>
+
+      <!-- ── Formulaire Connexion ── -->
+      <div id="loginForm" class="auth-form-container active">
+        <div class="auth-header">
+          <span class="auth-icon">🌟</span>
+          <h2>Connexion</h2>
+          <p>Connecte-toi pour accéder à tous les contenus !</p>
+        </div>
+
+        <form class="auth-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>📧 Email</label>
+            <input type="email" id="loginEmail" placeholder="exemple@email.com" required>
+          </div>
+          <div class="form-group">
+            <label>🔒 Mot de passe</label>
+            <div class="password-container">
+              <input type="password" id="loginPassword" placeholder="••••••••" required>
+              <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">👁️</button>
+            </div>
+            <span class="error-message" id="loginPasswordError"></span>
+          </div>
+          <button type="submit" class="btn-primary">Se connecter 🚀</button>
+        </form>
+
+        <div class="switch-form">
+          Pas encore de compte ? <a onclick="showSignup()">Créer un compte</a>
+        </div>
+      </div>
+
+      <!-- ── Formulaire Inscription ── -->
+      <div id="signupForm" class="auth-form-container">
+        <div class="auth-header">
+          <span class="auth-icon">🎉</span>
+          <h2>Créer un compte</h2>
+          <p>Rejoins l'aventure LumiLearn !</p>
+        </div>
+
+        <form class="auth-form" onsubmit="handleSignup(event)">
+          <div class="form-group">
+            <label>👤 Prénom</label>
+            <input type="text" id="signupName" placeholder="Ton prénom" required minlength="2">
+          </div>
+          <div class="form-group">
+            <label>📧 Email</label>
+            <input type="email" id="signupEmail" placeholder="exemple@email.com" required>
+          </div>
+
+          <!-- Sélecteur de classe — important pour la redirection -->
+          <div class="form-group">
+            <label>🏫 Classe scolaire</label>
+            <select id="signupClasse" required>
+              <option value="">-- Choisis ta classe --</option>
+              <option value="1">1ère année</option>
+              <option value="2">2ème année</option>
+              <option value="3">3ème année</option>
+              <option value="4">4ème année</option>
+              <option value="5">5ème année</option>
+              <option value="6">6ème année</option>
+            </select>
+          </div>
+
+          <!-- Sélecteur de langue -->
+          <div class="form-group">
+            <label>🌐 Langue préférée</label>
+            <select id="signupLangue">
+              <option value="fr">🇫🇷 Français</option>
+              <option value="ar">🇸🇦 العربية</option>
+              <option value="en">🇬🇧 English</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>🔒 Mot de passe</label>
+            <div class="password-container">
+              <input type="password" id="signupPassword" placeholder="••••••••" required minlength="6">
+              <button type="button" class="toggle-password" onclick="togglePassword('signupPassword')">👁️</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🔒 Confirmer le mot de passe</label>
+            <div class="password-container">
+              <input type="password" id="confirmPassword" placeholder="••••••••" required>
+              <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword')">👁️</button>
+            </div>
+            <span class="error-message" id="confirmPasswordError"></span>
+          </div>
+
+          <button type="submit" class="btn-primary">Créer mon compte 🎈</button>
+        </form>
+
+        <div class="switch-form">
+          Déjà un compte ? <a onclick="showLogin()">Se connecter</a>
+        </div>
+      </div>
+
+      <!-- ── Message de succès ── -->
+      <div id="successMessage" class="success-message">
+        <span class="success-icon">🎉</span>
+        <h3>Bienvenue sur LumiLearn !</h3>
+        <p id="successText">Connexion réussie !</p>
+        <p style="margin-top:10px;color:#999;font-size:0.85em;">Redirection en cours...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Charger api.js AVANT auth.js ── -->
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+
+  <script>
+    // Afficher le modal au chargement de la page login.html
+    window.addEventListener('load', () => {
+      document.getElementById('authModal').classList.add('active');
+    });
+
+    // Fermer → retourner à l'accueil
+    function closeModal() {
+      window.location.href = 'indexSIGHT_fr.html';
+    }
+  </script>
+</body>
+</html>

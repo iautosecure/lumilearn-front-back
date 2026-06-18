@@ -1,0 +1,55 @@
+Aller dans le bon dossier
+
+Ouvre un terminal dans VS Code ou CMD et place-toi dans le backend :
+
+cd chemin/vers/projet/backend
+
+Exemple :
+
+cd C:\Users\jmili\Downloads\Lumilearn-main\backend
+ Installer les dépendances (TRÈS IMPORTANT)
+
+C’est l’étape la plus importante
+
+npm install
+
+✔ Ça installe :
+
+express
+mongoose
+dotenv
+etc.
+⚙️ 4. Vérifier le fichier .env
+
+Créer ou vérifier :
+
+backend/.env
+
+Exemple :
+
+PORT=5000
+MONGODB_URI=mongodb://localhost:27017/lumilearn
+SESSION_SECRET=secret123
+🧠 5. Vérifier MongoDB
+
+Tu dois avoir :
+
+soit local :
+
+✔ MongoDB installé sur ton PC
+
+soit Atlas :
+
+✔ lien cloud MongoDB
+
+🚀 6. Lancer le backend
+npm run dev
+
+ou :
+
+node src/server.js
+🌐 7. Ouvrir le site b Firefox ahsen 
+
+
+
+http://localhost:5000/login.html
